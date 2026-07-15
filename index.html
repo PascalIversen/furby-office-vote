@@ -102,7 +102,7 @@
     gap: 18px;
     justify-content: center;
     flex-wrap: wrap;
-    margin-bottom: 30px;
+    margin-bottom: 18px;
   }
 
   .vote-btn {
@@ -129,6 +129,45 @@
   .vote-btn.yesbut:hover:not(:disabled) { box-shadow: 7px 7px 0 var(--amber-deep); }
   .vote-btn:active:not(:disabled) { transform: translate(3px,3px); box-shadow: 2px 2px 0 var(--ink); }
   .vote-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  .room-form {
+    display: none;
+    gap: 10px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+    animation: card-in .35s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  .room-form.open { display: flex; }
+  .room-form input {
+    font-family: 'Nunito', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: var(--ink);
+    background: var(--cream);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 12px 16px;
+    min-width: 220px;
+    outline: none;
+  }
+  .room-form input::placeholder { color: var(--ink-soft); font-weight: 400; }
+  .room-form input:focus { background: #fff; }
+  .room-form button {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    color: #fff;
+    background: var(--amber);
+    border: 3px solid var(--ink);
+    border-radius: 14px;
+    padding: 12px 20px;
+    cursor: pointer;
+    box-shadow: 4px 4px 0 var(--amber-deep);
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .room-form button:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--amber-deep); }
+  .room-form button:active { transform: translate(3px,3px); box-shadow: 2px 2px 0 var(--ink); }
 
   .status {
     min-height: 24px;
@@ -170,6 +209,26 @@
   .bar-fill.no  { background-color: var(--red); }
   .bar-fill.yesbut { background-color: var(--amber); }
 
+  .room-chips {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+    padding-left: 6px;
+  }
+  .room-chips.visible { display: flex; }
+  .room-chip {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 500;
+    font-size: 13px;
+    color: var(--ink);
+    background: var(--cream);
+    border: 2px solid var(--amber);
+    border-radius: 999px;
+    padding: 5px 12px;
+  }
+  .room-chip b { color: var(--amber-deep); }
+
   .total {
     margin-top: 22px;
     font-size: 14px;
@@ -202,6 +261,7 @@
   @media (max-width: 480px) {
     .card { padding: 36px 22px 30px; }
     .vote-btn { width: 100%; justify-content: center; }
+    .room-form input { width: 100%; }
   }
 </style>
 </head>
@@ -211,19 +271,24 @@
   <span class="dog" aria-hidden="true">🐶</span>
   <p class="kicker">Anonymous office poll</p>
   <h1>Should <span class="furby">Furby</span> come to the office?</h1>
-  <p class="sub">Vote honestly — it's <strong>100% anonymous</strong>. No login, no names, no hurt feelings. Furby can't read (we think).</p>
+  <p class="sub">Vote honestly. It's <strong>100% anonymous</strong>: no login, no names, no hurt feelings. Furby can't read (we think).</p>
 
   <div class="buttons">
     <button class="vote-btn yes" id="btn-yes">
       <span class="emoji">🐾</span> Yes, bring Furby!
     </button>
     <button class="vote-btn yesbut" id="btn-yesbut">
-      <span class="emoji">🚪</span> Yes, but stay out of Room X
+      <span class="emoji">🚪</span> Yes, but stay out of...
     </button>
     <button class="vote-btn no" id="btn-no">
       <span class="emoji">🏠</span> Leave Furby home
     </button>
   </div>
+
+  <form class="room-form" id="room-form">
+    <input type="text" id="room-input" maxlength="40" placeholder="Which room? (e.g. the kitchen)" aria-label="Room Furby should stay out of">
+    <button type="submit">Cast vote 🚪</button>
+  </form>
 
   <p class="status" id="status"></p>
 
@@ -231,34 +296,38 @@
     <div class="result-row">
       <div class="result-label">
         <span>🐾 Bring Furby</span>
-        <span class="count"><span id="yes-count">–</span> votes · <span id="yes-pct">0</span>%</span>
+        <span class="count"><span id="yes-count">…</span> votes · <span id="yes-pct">0</span>%</span>
       </div>
       <div class="bar-track"><div class="bar-fill yes" id="yes-bar"></div></div>
     </div>
     <div class="result-row">
       <div class="result-label">
-        <span>🚪 Yes, but stay out of Room X</span>
-        <span class="count"><span id="yesbut-count">–</span> votes · <span id="yesbut-pct">0</span>%</span>
+        <span>🚪 Yes, but with no-go rooms</span>
+        <span class="count"><span id="yesbut-count">…</span> votes · <span id="yesbut-pct">0</span>%</span>
       </div>
       <div class="bar-track"><div class="bar-fill yesbut" id="yesbut-bar"></div></div>
+      <div class="room-chips" id="room-chips"></div>
     </div>
     <div class="result-row">
       <div class="result-label">
         <span>🏠 Leave Furby home</span>
-        <span class="count"><span id="no-count">–</span> votes · <span id="no-pct">0</span>%</span>
+        <span class="count"><span id="no-count">…</span> votes · <span id="no-pct">0</span>%</span>
       </div>
       <div class="bar-track"><div class="bar-fill no" id="no-bar"></div></div>
     </div>
     <p class="total"><b id="total-count">0</b> anonymous votes so far</p>
   </section>
 
-  <p class="footer">Votes are stored as plain counters — nothing about you is recorded. 🦴</p>
+  <p class="footer">Votes are stored as plain counters, so nothing about you is recorded. 🦴</p>
 </main>
 
 <script>
   const API = 'https://abacus.jasoncameron.dev';
   const NS = 'pascaliversen-furby-office-vote';
+  const REGISTRY_URL = 'https://textdb.online/pascaliversen-furby-rooms-registry';
+  const REGISTRY_UPDATE = 'https://textdb.online/update/?key=pascaliversen-furby-rooms-registry&value=';
   const VOTED_KEY = 'furby-vote-cast';
+  const MAX_ROOMS_SHOWN = 30;
 
   const CHOICES = ['yes', 'yesbut', 'no'];
   const buttons = {
@@ -266,8 +335,27 @@
     yesbut: document.getElementById('btn-yesbut'),
     no: document.getElementById('btn-no'),
   };
+  const roomForm = document.getElementById('room-form');
+  const roomInput = document.getElementById('room-input');
+  const roomChips = document.getElementById('room-chips');
   const status = document.getElementById('status');
   const totalEl = document.getElementById('total-count');
+
+  const VOTE_FEEDBACK = {
+    yes: { message: 'Vote counted! Furby thanks you. 🐾', emoji: '🐾' },
+    yesbut: { message: 'Vote counted! Furby will respect the door. 🚪', emoji: '🚪' },
+    no: { message: 'Vote counted! Furby respects your decision. 🏠', emoji: '🏠' },
+  };
+
+  function normalizeRoom(text) {
+    const clean = text.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!clean) return null;
+    const slug = clean.toLowerCase()
+      .replace(/\u00e4/g, 'ae').replace(/\u00f6/g, 'oe').replace(/\u00fc/g, 'ue').replace(/\u00df/g, 'ss')
+      .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    if (!slug) return null;
+    return { slug, name: clean };
+  }
 
   async function getCount(key) {
     try {
@@ -276,6 +364,25 @@
       const data = await res.json();
       return data.value ?? 0;
     } catch { return 0; }
+  }
+
+  async function getRegistry() {
+    try {
+      const res = await fetch(REGISTRY_URL + '?t=' + performance.now());
+      if (!res.ok) return {};
+      const data = await res.json();
+      return (data && typeof data.rooms === 'object' && data.rooms) || {};
+    } catch { return {}; }
+  }
+
+  async function registerRoom(slug, name) {
+    try {
+      const rooms = await getRegistry();
+      if (rooms[slug]) return;
+      rooms[slug] = name;
+      const value = encodeURIComponent(JSON.stringify({ rooms }));
+      await fetch(REGISTRY_UPDATE + value);
+    } catch { /* registry is best-effort; the vote itself is already counted */ }
   }
 
   function render(counts) {
@@ -289,15 +396,38 @@
     totalEl.textContent = total;
   }
 
+  function renderRooms(entries) {
+    roomChips.innerHTML = '';
+    const shown = entries.filter(e => e.count > 0).sort((a, b) => b.count - a.count).slice(0, MAX_ROOMS_SHOWN);
+    for (const { name, count } of shown) {
+      const chip = document.createElement('span');
+      chip.className = 'room-chip';
+      const label = document.createTextNode(name + ' ');
+      const b = document.createElement('b');
+      b.textContent = '×' + count;
+      chip.append(label, b);
+      roomChips.appendChild(chip);
+    }
+    roomChips.classList.toggle('visible', shown.length > 0);
+  }
+
   async function refresh() {
-    const values = await Promise.all(CHOICES.map(getCount));
+    const [values, rooms] = await Promise.all([
+      Promise.all(CHOICES.map(getCount)),
+      getRegistry(),
+    ]);
     const counts = {};
     CHOICES.forEach((c, i) => counts[c] = values[i]);
     render(counts);
+
+    const slugs = Object.keys(rooms).slice(0, MAX_ROOMS_SHOWN);
+    const roomCounts = await Promise.all(slugs.map(s => getCount('room-' + s)));
+    renderRooms(slugs.map((s, i) => ({ name: String(rooms[s]).slice(0, 40), count: roomCounts[i] })));
   }
 
   function lockButtons() {
     for (const c of CHOICES) buttons[c].disabled = true;
+    roomForm.classList.remove('open');
   }
 
   function pawConfetti(emoji) {
@@ -313,33 +443,42 @@
     }
   }
 
-  const VOTE_FEEDBACK = {
-    yes: { message: 'Vote counted! Furby thanks you. 🐾', emoji: '🐾' },
-    yesbut: { message: 'Vote counted! Furby will respect the door. 🚪', emoji: '🚪' },
-    no: { message: 'Vote counted! Furby respects your decision. 🏠', emoji: '🏠' },
-  };
-
-  async function vote(choice) {
+  async function vote(choice, room) {
     lockButtons();
     status.textContent = 'Casting your anonymous vote…';
     try {
       const res = await fetch(`${API}/hit/${NS}/${choice}`);
       if (!res.ok) throw new Error('vote failed');
+      if (room) {
+        await fetch(`${API}/hit/${NS}/room-${room.slug}`).catch(() => {});
+        await registerRoom(room.slug, room.name);
+      }
       localStorage.setItem(VOTED_KEY, choice);
-      status.textContent = VOTE_FEEDBACK[choice].message;
+      status.textContent = room
+        ? `Vote counted! Furby will stay out of "${room.name}". 🚪`
+        : VOTE_FEEDBACK[choice].message;
       pawConfetti(VOTE_FEEDBACK[choice].emoji);
       await refresh();
     } catch {
-      status.textContent = 'Hmm, the vote didn’t go through — try again?';
+      status.textContent = 'Hmm, the vote didn’t go through. Try again?';
       for (const c of CHOICES) buttons[c].disabled = false;
     }
   }
 
-  for (const c of CHOICES) buttons[c].addEventListener('click', () => vote(c));
+  buttons.yes.addEventListener('click', () => vote('yes'));
+  buttons.no.addEventListener('click', () => vote('no'));
+  buttons.yesbut.addEventListener('click', () => {
+    roomForm.classList.toggle('open');
+    if (roomForm.classList.contains('open')) roomInput.focus();
+  });
+  roomForm.addEventListener('submit', (e) => {
+    e.preventDefault();
+    vote('yesbut', normalizeRoom(roomInput.value));
+  });
 
   if (localStorage.getItem(VOTED_KEY)) {
     lockButtons();
-    status.textContent = 'You already voted on this device — thanks! 🦴';
+    status.textContent = 'You already voted on this device. Thanks! 🦴';
   }
 
   refresh();
