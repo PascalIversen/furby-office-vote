@@ -19,6 +19,8 @@
     --green-deep: #4f8a44;
     --red: #e2694f;
     --red-deep: #c14e36;
+    --amber: #e0a83c;
+    --amber-deep: #b8842a;
     --shadow: #e5d2b8;
   }
 
@@ -120,9 +122,11 @@
   .vote-btn .emoji { font-size: 26px; }
   .vote-btn.yes { background: var(--green); box-shadow: 5px 5px 0 var(--green-deep); }
   .vote-btn.no  { background: var(--red);   box-shadow: 5px 5px 0 var(--red-deep); }
+  .vote-btn.yesbut { background: var(--amber); box-shadow: 5px 5px 0 var(--amber-deep); }
   .vote-btn:hover:not(:disabled) { transform: translate(-2px,-2px); }
   .vote-btn.yes:hover:not(:disabled) { box-shadow: 7px 7px 0 var(--green-deep); }
   .vote-btn.no:hover:not(:disabled)  { box-shadow: 7px 7px 0 var(--red-deep); }
+  .vote-btn.yesbut:hover:not(:disabled) { box-shadow: 7px 7px 0 var(--amber-deep); }
   .vote-btn:active:not(:disabled) { transform: translate(3px,3px); box-shadow: 2px 2px 0 var(--ink); }
   .vote-btn:disabled { opacity: .45; cursor: not-allowed; }
 
@@ -164,6 +168,7 @@
   }
   .bar-fill.yes { background-color: var(--green); }
   .bar-fill.no  { background-color: var(--red); }
+  .bar-fill.yesbut { background-color: var(--amber); }
 
   .total {
     margin-top: 22px;
@@ -212,6 +217,9 @@
     <button class="vote-btn yes" id="btn-yes">
       <span class="emoji">🐾</span> Yes, bring Furby!
     </button>
+    <button class="vote-btn yesbut" id="btn-yesbut">
+      <span class="emoji">🚪</span> Yes, but stay out of Room X
+    </button>
     <button class="vote-btn no" id="btn-no">
       <span class="emoji">🏠</span> Leave Furby home
     </button>
@@ -226,6 +234,13 @@
         <span class="count"><span id="yes-count">–</span> votes · <span id="yes-pct">0</span>%</span>
       </div>
       <div class="bar-track"><div class="bar-fill yes" id="yes-bar"></div></div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">
+        <span>🚪 Yes, but stay out of Room X</span>
+        <span class="count"><span id="yesbut-count">–</span> votes · <span id="yesbut-pct">0</span>%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill yesbut" id="yesbut-bar"></div></div>
     </div>
     <div class="result-row">
       <div class="result-label">
@@ -245,18 +260,14 @@
   const NS = 'pascaliversen-furby-office-vote';
   const VOTED_KEY = 'furby-vote-cast';
 
-  const els = {
-    yesBtn: document.getElementById('btn-yes'),
-    noBtn: document.getElementById('btn-no'),
-    status: document.getElementById('status'),
-    yesCount: document.getElementById('yes-count'),
-    noCount: document.getElementById('no-count'),
-    yesPct: document.getElementById('yes-pct'),
-    noPct: document.getElementById('no-pct'),
-    yesBar: document.getElementById('yes-bar'),
-    noBar: document.getElementById('no-bar'),
-    total: document.getElementById('total-count'),
+  const CHOICES = ['yes', 'yesbut', 'no'];
+  const buttons = {
+    yes: document.getElementById('btn-yes'),
+    yesbut: document.getElementById('btn-yesbut'),
+    no: document.getElementById('btn-no'),
   };
+  const status = document.getElementById('status');
+  const totalEl = document.getElementById('total-count');
 
   async function getCount(key) {
     try {
@@ -267,27 +278,26 @@
     } catch { return 0; }
   }
 
-  function render(yes, no) {
-    const total = yes + no;
-    const yesPct = total ? Math.round((yes / total) * 100) : 0;
-    const noPct = total ? 100 - yesPct : 0;
-    els.yesCount.textContent = yes;
-    els.noCount.textContent = no;
-    els.yesPct.textContent = yesPct;
-    els.noPct.textContent = noPct;
-    els.yesBar.style.width = yesPct + '%';
-    els.noBar.style.width = noPct + '%';
-    els.total.textContent = total;
+  function render(counts) {
+    const total = CHOICES.reduce((sum, c) => sum + counts[c], 0);
+    for (const c of CHOICES) {
+      const pct = total ? Math.round((counts[c] / total) * 100) : 0;
+      document.getElementById(`${c}-count`).textContent = counts[c];
+      document.getElementById(`${c}-pct`).textContent = pct;
+      document.getElementById(`${c}-bar`).style.width = pct + '%';
+    }
+    totalEl.textContent = total;
   }
 
   async function refresh() {
-    const [yes, no] = await Promise.all([getCount('yes'), getCount('no')]);
-    render(yes, no);
+    const values = await Promise.all(CHOICES.map(getCount));
+    const counts = {};
+    CHOICES.forEach((c, i) => counts[c] = values[i]);
+    render(counts);
   }
 
   function lockButtons() {
-    els.yesBtn.disabled = true;
-    els.noBtn.disabled = true;
+    for (const c of CHOICES) buttons[c].disabled = true;
   }
 
   function pawConfetti(emoji) {
@@ -303,31 +313,33 @@
     }
   }
 
+  const VOTE_FEEDBACK = {
+    yes: { message: 'Vote counted! Furby thanks you. 🐾', emoji: '🐾' },
+    yesbut: { message: 'Vote counted! Furby will respect the door. 🚪', emoji: '🚪' },
+    no: { message: 'Vote counted! Furby respects your decision. 🏠', emoji: '🏠' },
+  };
+
   async function vote(choice) {
     lockButtons();
-    els.status.textContent = 'Casting your anonymous vote…';
+    status.textContent = 'Casting your anonymous vote…';
     try {
       const res = await fetch(`${API}/hit/${NS}/${choice}`);
       if (!res.ok) throw new Error('vote failed');
       localStorage.setItem(VOTED_KEY, choice);
-      els.status.textContent = choice === 'yes'
-        ? 'Vote counted! Furby thanks you. 🐾'
-        : 'Vote counted! Furby respects your decision. 🏠';
-      pawConfetti(choice === 'yes' ? '🐾' : '🏠');
+      status.textContent = VOTE_FEEDBACK[choice].message;
+      pawConfetti(VOTE_FEEDBACK[choice].emoji);
       await refresh();
     } catch {
-      els.status.textContent = 'Hmm, the vote didn’t go through — try again?';
-      els.yesBtn.disabled = false;
-      els.noBtn.disabled = false;
+      status.textContent = 'Hmm, the vote didn’t go through — try again?';
+      for (const c of CHOICES) buttons[c].disabled = false;
     }
   }
 
-  els.yesBtn.addEventListener('click', () => vote('yes'));
-  els.noBtn.addEventListener('click', () => vote('no'));
+  for (const c of CHOICES) buttons[c].addEventListener('click', () => vote(c));
 
   if (localStorage.getItem(VOTED_KEY)) {
     lockButtons();
-    els.status.textContent = 'You already voted on this device — thanks! 🦴';
+    status.textContent = 'You already voted on this device — thanks! 🦴';
   }
 
   refresh();
