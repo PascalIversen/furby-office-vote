@@ -330,6 +330,8 @@
   const MAX_ROOMS_SHOWN = 30;
 
   const CHOICES = ['yes', 'yesbut', 'no'];
+  // Abacus rejects keys shorter than 3 chars, so 'no' needs its own counter key
+  const ABACUS_KEYS = { yes: 'yes', yesbut: 'yesbut', no: 'nope' };
   const buttons = {
     yes: document.getElementById('btn-yes'),
     yesbut: document.getElementById('btn-yesbut'),
@@ -413,7 +415,7 @@
 
   async function refresh() {
     const [values, rooms] = await Promise.all([
-      Promise.all(CHOICES.map(getCount)),
+      Promise.all(CHOICES.map(c => getCount(ABACUS_KEYS[c]))),
       getRegistry(),
     ]);
     const counts = {};
@@ -447,7 +449,7 @@
     lockButtons();
     status.textContent = 'Casting your anonymous vote…';
     try {
-      const res = await fetch(`${API}/hit/${NS}/${choice}`);
+      const res = await fetch(`${API}/hit/${NS}/${ABACUS_KEYS[choice]}`);
       if (!res.ok) throw new Error('vote failed');
       if (room) {
         await fetch(`${API}/hit/${NS}/room-${room.slug}`).catch(() => {});
