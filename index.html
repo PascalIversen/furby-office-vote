@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Should Furby come to the office? 🐶</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🐶</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf3e3;
+    --paper: #fffaf1;
+    --ink: #4a2e1a;
+    --ink-soft: #8a6a50;
+    --caramel: #e8985a;
+    --green: #6fae62;
+    --green-deep: #4f8a44;
+    --red: #e2694f;
+    --red-deep: #c14e36;
+    --shadow: #e5d2b8;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background-color: var(--cream);
+    background-image:
+      radial-gradient(circle at 15% 20%, rgba(232,152,90,.10) 0 180px, transparent 180px),
+      radial-gradient(circle at 85% 75%, rgba(111,174,98,.10) 0 220px, transparent 220px),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140' viewBox='0 0 140 140'%3E%3Cg fill='%23e8985a' fill-opacity='0.10'%3E%3Cg transform='translate(28,30) rotate(-18)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7'/%3E%3Ccircle cx='-9' cy='-6' r='3.4'/%3E%3Ccircle cx='-3' cy='-10' r='3.4'/%3E%3Ccircle cx='4' cy='-10' r='3.4'/%3E%3Ccircle cx='10' cy='-6' r='3.4'/%3E%3C/g%3E%3Cg transform='translate(100,100) rotate(22)'%3E%3Cellipse cx='0' cy='6' rx='9' ry='7'/%3E%3Ccircle cx='-9' cy='-6' r='3.4'/%3E%3Ccircle cx='-3' cy='-10' r='3.4'/%3E%3Ccircle cx='4' cy='-10' r='3.4'/%3E%3Ccircle cx='10' cy='-6' r='3.4'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    overflow-x: hidden;
+  }
+
+  .card {
+    background: var(--paper);
+    border: 3px solid var(--ink);
+    border-radius: 28px;
+    box-shadow: 8px 8px 0 var(--shadow);
+    max-width: 620px;
+    width: 100%;
+    padding: 48px 40px 40px;
+    text-align: center;
+    position: relative;
+    animation: card-in .6s cubic-bezier(.34,1.56,.64,1) both;
+  }
+  @keyframes card-in {
+    from { opacity: 0; transform: translateY(30px) scale(.96); }
+    to   { opacity: 1; transform: none; }
+  }
+
+  .dog {
+    font-size: 78px;
+    line-height: 1;
+    display: inline-block;
+    animation: wiggle 2.6s ease-in-out infinite;
+    filter: drop-shadow(0 6px 0 rgba(74,46,26,.12));
+  }
+  @keyframes wiggle {
+    0%, 100% { transform: rotate(-6deg); }
+    50%      { transform: rotate(6deg); }
+  }
+
+  .kicker {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--caramel);
+    margin: 18px 0 10px;
+  }
+
+  h1 {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 700;
+    font-size: clamp(30px, 6vw, 44px);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  h1 .furby { color: var(--caramel); }
+
+  .sub {
+    color: var(--ink-soft);
+    font-size: 17px;
+    margin-bottom: 34px;
+  }
+  .sub strong { color: var(--ink); }
+
+  .buttons {
+    display: flex;
+    gap: 18px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+  }
+
+  .vote-btn {
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 600;
+    font-size: 19px;
+    color: #fff;
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    padding: 18px 26px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform .12s ease, box-shadow .12s ease;
+  }
+  .vote-btn .emoji { font-size: 26px; }
+  .vote-btn.yes { background: var(--green); box-shadow: 5px 5px 0 var(--green-deep); }
+  .vote-btn.no  { background: var(--red);   box-shadow: 5px 5px 0 var(--red-deep); }
+  .vote-btn:hover:not(:disabled) { transform: translate(-2px,-2px); }
+  .vote-btn.yes:hover:not(:disabled) { box-shadow: 7px 7px 0 var(--green-deep); }
+  .vote-btn.no:hover:not(:disabled)  { box-shadow: 7px 7px 0 var(--red-deep); }
+  .vote-btn:active:not(:disabled) { transform: translate(3px,3px); box-shadow: 2px 2px 0 var(--ink); }
+  .vote-btn:disabled { opacity: .45; cursor: not-allowed; }
+
+  .status {
+    min-height: 24px;
+    font-size: 15px;
+    font-style: italic;
+    color: var(--ink-soft);
+    margin-bottom: 26px;
+  }
+
+  .results { text-align: left; }
+  .result-row { margin-bottom: 18px; }
+  .result-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-family: 'Fredoka', sans-serif;
+    font-weight: 500;
+    font-size: 16px;
+    margin-bottom: 7px;
+  }
+  .result-label .count { font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px; color: var(--ink-soft); }
+
+  .bar-track {
+    background: var(--cream);
+    border: 2.5px solid var(--ink);
+    border-radius: 999px;
+    height: 30px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px 0 0 999px;
+    transition: width .9s cubic-bezier(.22,1,.36,1);
+    background-size: 28px 28px;
+    background-image: linear-gradient(45deg, rgba(255,255,255,.22) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.22) 50%, rgba(255,255,255,.22) 75%, transparent 75%);
+  }
+  .bar-fill.yes { background-color: var(--green); }
+  .bar-fill.no  { background-color: var(--red); }
+
+  .total {
+    margin-top: 22px;
+    font-size: 14px;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+  .total b { color: var(--ink); }
+
+  .footer {
+    margin-top: 30px;
+    padding-top: 20px;
+    border-top: 2px dashed var(--shadow);
+    font-size: 13px;
+    color: var(--ink-soft);
+    text-align: center;
+  }
+
+  .paw-confetti {
+    position: fixed;
+    top: -40px;
+    font-size: 26px;
+    pointer-events: none;
+    animation: paw-fall linear forwards;
+    z-index: 10;
+  }
+  @keyframes paw-fall {
+    to { transform: translateY(110vh) rotate(360deg); opacity: .2; }
+  }
+
+  @media (max-width: 480px) {
+    .card { padding: 36px 22px 30px; }
+    .vote-btn { width: 100%; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<main class="card">
+  <span class="dog" aria-hidden="true">🐶</span>
+  <p class="kicker">Anonymous office poll</p>
+  <h1>Should <span class="furby">Furby</span> come to the office?</h1>
+  <p class="sub">Vote honestly — it's <strong>100% anonymous</strong>. No login, no names, no hurt feelings. Furby can't read (we think).</p>
+
+  <div class="buttons">
+    <button class="vote-btn yes" id="btn-yes">
+      <span class="emoji">🐾</span> Yes, bring Furby!
+    </button>
+    <button class="vote-btn no" id="btn-no">
+      <span class="emoji">🏠</span> Leave Furby home
+    </button>
+  </div>
+
+  <p class="status" id="status"></p>
+
+  <section class="results" aria-label="Poll results">
+    <div class="result-row">
+      <div class="result-label">
+        <span>🐾 Bring Furby</span>
+        <span class="count"><span id="yes-count">–</span> votes · <span id="yes-pct">0</span>%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill yes" id="yes-bar"></div></div>
+    </div>
+    <div class="result-row">
+      <div class="result-label">
+        <span>🏠 Leave Furby home</span>
+        <span class="count"><span id="no-count">–</span> votes · <span id="no-pct">0</span>%</span>
+      </div>
+      <div class="bar-track"><div class="bar-fill no" id="no-bar"></div></div>
+    </div>
+    <p class="total"><b id="total-count">0</b> anonymous votes so far</p>
+  </section>
+
+  <p class="footer">Votes are stored as plain counters — nothing about you is recorded. 🦴</p>
+</main>
+
+<script>
+  const API = 'https://abacus.jasoncameron.dev';
+  const NS = 'pascaliversen-furby-office-vote';
+  const VOTED_KEY = 'furby-vote-cast';
+
+  const els = {
+    yesBtn: document.getElementById('btn-yes'),
+    noBtn: document.getElementById('btn-no'),
+    status: document.getElementById('status'),
+    yesCount: document.getElementById('yes-count'),
+    noCount: document.getElementById('no-count'),
+    yesPct: document.getElementById('yes-pct'),
+    noPct: document.getElementById('no-pct'),
+    yesBar: document.getElementById('yes-bar'),
+    noBar: document.getElementById('no-bar'),
+    total: document.getElementById('total-count'),
+  };
+
+  async function getCount(key) {
+    try {
+      const res = await fetch(`${API}/get/${NS}/${key}`);
+      if (!res.ok) return 0;
+      const data = await res.json();
+      return data.value ?? 0;
+    } catch { return 0; }
+  }
+
+  function render(yes, no) {
+    const total = yes + no;
+    const yesPct = total ? Math.round((yes / total) * 100) : 0;
+    const noPct = total ? 100 - yesPct : 0;
+    els.yesCount.textContent = yes;
+    els.noCount.textContent = no;
+    els.yesPct.textContent = yesPct;
+    els.noPct.textContent = noPct;
+    els.yesBar.style.width = yesPct + '%';
+    els.noBar.style.width = noPct + '%';
+    els.total.textContent = total;
+  }
+
+  async function refresh() {
+    const [yes, no] = await Promise.all([getCount('yes'), getCount('no')]);
+    render(yes, no);
+  }
+
+  function lockButtons() {
+    els.yesBtn.disabled = true;
+    els.noBtn.disabled = true;
+  }
+
+  function pawConfetti(emoji) {
+    for (let i = 0; i < 24; i++) {
+      const paw = document.createElement('span');
+      paw.className = 'paw-confetti';
+      paw.textContent = emoji;
+      paw.style.left = Math.random() * 100 + 'vw';
+      paw.style.animationDuration = 2 + Math.random() * 2.5 + 's';
+      paw.style.animationDelay = Math.random() * 0.8 + 's';
+      document.body.appendChild(paw);
+      setTimeout(() => paw.remove(), 6000);
+    }
+  }
+
+  async function vote(choice) {
+    lockButtons();
+    els.status.textContent = 'Casting your anonymous vote…';
+    try {
+      const res = await fetch(`${API}/hit/${NS}/${choice}`);
+      if (!res.ok) throw new Error('vote failed');
+      localStorage.setItem(VOTED_KEY, choice);
+      els.status.textContent = choice === 'yes'
+        ? 'Vote counted! Furby thanks you. 🐾'
+        : 'Vote counted! Furby respects your decision. 🏠';
+      pawConfetti(choice === 'yes' ? '🐾' : '🏠');
+      await refresh();
+    } catch {
+      els.status.textContent = 'Hmm, the vote didn’t go through — try again?';
+      els.yesBtn.disabled = false;
+      els.noBtn.disabled = false;
+    }
+  }
+
+  els.yesBtn.addEventListener('click', () => vote('yes'));
+  els.noBtn.addEventListener('click', () => vote('no'));
+
+  if (localStorage.getItem(VOTED_KEY)) {
+    lockButtons();
+    els.status.textContent = 'You already voted on this device — thanks! 🦴';
+  }
+
+  refresh();
+  setInterval(refresh, 15000);
+</script>
+
+</body>
+</html>
