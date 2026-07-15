@@ -281,7 +281,7 @@
       <span class="emoji">🚪</span> Yes, but stay out of...
     </button>
     <button class="vote-btn no" id="btn-no">
-      <span class="emoji">🏠</span> Leave Furby home
+      <span class="emoji">🏠</span> Nope
     </button>
   </div>
 
@@ -310,7 +310,7 @@
     </div>
     <div class="result-row">
       <div class="result-label">
-        <span>🏠 Leave Furby home</span>
+        <span>🏠 Nope</span>
         <span class="count"><span id="no-count">…</span> votes · <span id="no-pct">0</span>%</span>
       </div>
       <div class="bar-track"><div class="bar-fill no" id="no-bar"></div></div>
@@ -323,10 +323,10 @@
 
 <script>
   const API = 'https://abacus.jasoncameron.dev';
-  const NS = 'pascaliversen-furby-office-vote';
-  const REGISTRY_URL = 'https://textdb.online/pascaliversen-furby-rooms-registry';
-  const REGISTRY_UPDATE = 'https://textdb.online/update/?key=pascaliversen-furby-rooms-registry&value=';
-  const VOTED_KEY = 'furby-vote-cast';
+  const NS = 'pascaliversen-furby-office-vote-v2';
+  const REGISTRY_URL = 'https://textdb.online/pascaliversen-furby-rooms-registry-v2';
+  const REGISTRY_UPDATE = 'https://textdb.online/update/?key=pascaliversen-furby-rooms-registry-v2&value=';
+  const VOTED_KEY = 'furby-vote-cast-v2';
   const MAX_ROOMS_SHOWN = 30;
 
   const CHOICES = ['yes', 'yesbut', 'no'];
